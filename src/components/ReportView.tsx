@@ -411,7 +411,7 @@ function SquadRows({ name, color, players, totals, wl }: { name: string; color: 
       {players.map((pl) => <PlayerRow key={pl.playerId} pl={pl} />)}
       <tr style={{ borderTop: "1px solid #bbb" }}>
         <td style={{ ...td, textAlign: "left", fontWeight: 800 }} colSpan={2}>TEAM TOTALS</td>
-        <BlockCells b={totals} drills={{ baylor: null, ninetys: null, transM: null, transA: null, thesM: null, thesA: null, ft: null }} wl={wl} bold />
+        <BlockCells b={totals} drills={{ baylor: null, ninetys: null, transM: null, transA: null, thesM: null, thesA: null, ft: null }} drillPct={teamDrillPct(players)} wl={wl} bold />
       </tr>
     </>
   );
@@ -427,7 +427,30 @@ function PlayerRow({ pl }: { pl: PlayerLine }) {
   );
 }
 
-function BlockCells({ b, drills, wl, bold, present = true }: { b: StatBlock; drills: PlayerLine["drills"]; wl: string; bold?: boolean; present?: boolean }) {
+type DrillPct = { baylor: number | null; ninetys: number | null; trans: number | null; thes: number | null; ft: number | null };
+
+// team shooting-drill percentages: fixed-denom drills over the players who shot them, trans/thes over summed attempts
+function teamDrillPct(players: PlayerLine[]): DrillPct {
+  const fixed = (pick: (d: PlayerLine["drills"]) => number | null, denom: number) => {
+    let m = 0, n = 0;
+    for (const p of players) { const v = pick(p.drills); if (v != null) { m += v; n++; } }
+    return n ? m / (denom * n) : null;
+  };
+  const ratio = (mk: (d: PlayerLine["drills"]) => number | null, at: (d: PlayerLine["drills"]) => number | null) => {
+    let m = 0, a = 0;
+    for (const p of players) { const av = at(p.drills); if (av) { a += av; m += mk(p.drills) ?? 0; } }
+    return a ? m / a : null;
+  };
+  return {
+    baylor: fixed((d) => d.baylor, BAY_D),
+    ninetys: fixed((d) => d.ninetys, NINETY_D),
+    trans: ratio((d) => d.transM, (d) => d.transA),
+    thes: ratio((d) => d.thesM, (d) => d.thesA),
+    ft: fixed((d) => d.ft, FT_D),
+  };
+}
+
+function BlockCells({ b, drills, drillPct, wl, bold, present = true }: { b: StatBlock; drills: PlayerLine["drills"]; drillPct?: DrillPct; wl: string; bold?: boolean; present?: boolean }) {
   const w = bold ? 700 : 400;
   return (
     <>
@@ -447,11 +470,11 @@ function BlockCells({ b, drills, wl, bold, present = true }: { b: StatBlock; dri
       <td style={td}>{b.def.stl}</td><td style={td}>{b.def.blk}</td><td style={td}>{b.def.def}</td><td style={td}>{b.def.sld}</td><td style={td}>{b.def.foul}</td><td style={td}>{b.def.dive}</td><td style={td}>{b.def.chg}</td>
       <td style={{ ...td, fontWeight: 700, ...bg(cpTier(b.casper)) }}>{round1(b.casper)}</td>
       <td style={{ ...td, ...bg(perTier(b.per)) }}>{f1(b.per)}</td>
-      <td style={td}>{drills.baylor != null ? p(drills.baylor / BAY_D) : "–"}</td>
-      <td style={td}>{drills.ninetys != null ? p(drills.ninetys / NINETY_D) : "–"}</td>
-      <td style={td}>{drills.transM != null && drills.transA ? p(drills.transM / drills.transA) : "–"}</td>
-      <td style={td}>{drills.thesM != null && drills.thesA ? p(drills.thesM / drills.thesA) : "–"}</td>
-      <td style={td}>{drills.ft != null ? p(drills.ft / FT_D) : "–"}</td>
+      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.baylor != null ? p(drillPct.baylor) : "–") : (drills.baylor != null ? p(drills.baylor / BAY_D) : "–")}</td>
+      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.ninetys != null ? p(drillPct.ninetys) : "–") : (drills.ninetys != null ? p(drills.ninetys / NINETY_D) : "–")}</td>
+      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.trans != null ? p(drillPct.trans) : "–") : (drills.transM != null && drills.transA ? p(drills.transM / drills.transA) : "–")}</td>
+      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.thes != null ? p(drillPct.thes) : "–") : (drills.thesM != null && drills.thesA ? p(drills.thesM / drills.thesA) : "–")}</td>
+      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.ft != null ? p(drillPct.ft) : "–") : (drills.ft != null ? p(drills.ft / FT_D) : "–")}</td>
     </>
   );
 }
