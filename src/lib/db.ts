@@ -271,7 +271,7 @@ export interface RosterRow {
   player_id: string;
   jersey: string | null;
   present: boolean;
-  players: { name: string } | null;
+  players: { name: string; active?: boolean } | null;
 }
 export interface DrillRow {
   id: string;
@@ -295,7 +295,7 @@ export async function getPracticeBundle(practiceId: string): Promise<PracticeBun
     sb.from("squads").select("*").eq("practice_id", practiceId).order("sort_order"),
     sb
       .from("roster_entries")
-      .select("id, squad_id, player_id, jersey, present, players(name)")
+      .select("id, squad_id, player_id, jersey, present, players(name, active)")
       .eq("practice_id", practiceId),
   ]);
   if (p.error) throw p.error;

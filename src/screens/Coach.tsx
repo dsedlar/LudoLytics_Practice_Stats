@@ -71,7 +71,11 @@ export default function Coach() {
   // ---- Shootaround: shooting-only coach view (no scrimmage / Casper / W-L) ----
   if (bundle.practice.session_type === "shootaround") {
     const squadId = bundle.squads[0]?.id;
-    const shooters = bundle.roster.filter((r) => r.present);
+    // Only this season's roster: a shootaround auto-adds the whole roster at
+    // creation, so players deactivated afterward (e.g. last year's graduates)
+    // could linger in roster_entries. Hide anyone no longer on the team.
+    const saRoster = bundle.roster.filter((r) => r.players?.active !== false);
+    const shooters = saRoster.filter((r) => r.present);
     const seg = (pid: string | null, s: string) => {
       const e = events.filter((x) => (pid == null || x.player_id === pid) && x.segment === s && x.type === "fg3");
       return { m: e.filter((x) => x.made).length, a: e.length };
@@ -134,7 +138,7 @@ export default function Coach() {
         <div className="mt-5 bg-white border rounded-lg p-3">
           <h2 className="font-semibold text-sm text-gray-600 mb-2">Who's here — tap to toggle ({shooters.length} shooting)</h2>
           <div className="flex flex-wrap gap-2">
-            {bundle.roster
+            {saRoster
               .slice()
               .sort((a, b) => Number(a.jersey ?? 999) - Number(b.jersey ?? 999))
               .map((r) => {

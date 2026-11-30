@@ -60,7 +60,9 @@ export default function SquadEntry({ practiceId, squadId, compact, shootaround }
   const currentGame = wins + losses + ties + 1;
 
   const roster = bundle.roster
-    .filter((r) => r.squad_id === squadId && r.present)
+    // In a shootaround the whole roster is auto-added at creation, so drop
+    // anyone deactivated since (e.g. last year's players no longer on the team).
+    .filter((r) => r.squad_id === squadId && r.present && (!shootaround || r.players?.active !== false))
     .sort((a, b) => Number(a.jersey ?? 999) - Number(b.jersey ?? 999));
 
   const players: TilePlayer[] = roster.map((r) => {
