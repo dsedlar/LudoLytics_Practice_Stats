@@ -46,6 +46,15 @@ function perTier(v: number) {
 }
 const bg = (tier: number | null): React.CSSProperties => (tier == null ? {} : { background: TIER[tier] });
 
+// Baylor uses one fixed standard for every player (coach's A-shooter scale),
+// not the relative heat map: green ≥68% (51+/75), yellow 60–67.99% (45–50), red below.
+function baylorBg(pct: number | null): React.CSSProperties {
+  if (pct == null) return {};
+  if (pct >= 0.68) return { background: "#4fae5a" };
+  if (pct >= 0.6) return { background: "#f5e6a8" };
+  return { background: "#f4b8b8" };
+}
+
 const F_COMPRESSED = "var(--font-compressed)";
 const F_GOTHIC = "var(--font-gothic)";
 const F_BODY = "var(--font-grotesque)";
@@ -354,7 +363,7 @@ function DrillTable({ rows }: { rows: DrillLine[] }) {
         {rows.map((r) => (
           <tr key={r.name}>
             <td style={{ ...td, textAlign: "left", fontWeight: 700, color: r.color }}>{r.name}</td>
-            <td style={td}>{f1(r.baylor.avg)}</td><td style={{ ...td, ...bg(pctTier(r.baylor.pct)) }}>{p(r.baylor.pct)}</td>
+            <td style={td}>{f1(r.baylor.avg)}</td><td style={{ ...td, ...baylorBg(r.baylor.pct) }}>{p(r.baylor.pct)}</td>
             <td style={td}>{f1(r.ninetys.avg)}</td><td style={{ ...td, ...bg(pctTier(r.ninetys.pct)) }}>{p(r.ninetys.pct)}</td>
             <td style={td}>{f1(r.ft.avg)}</td><td style={{ ...td, ...bg(pctTier(r.ft.pct)) }}>{p(r.ft.pct)}</td>
           </tr>
@@ -470,7 +479,7 @@ function BlockCells({ b, drills, drillPct, wl, bold, present = true }: { b: Stat
       <td style={td}>{b.def.stl}</td><td style={td}>{b.def.blk}</td><td style={td}>{b.def.def}</td><td style={td}>{b.def.sld}</td><td style={td}>{b.def.foul}</td><td style={td}>{b.def.dive}</td><td style={td}>{b.def.chg}</td>
       <td style={{ ...td, fontWeight: 700, ...bg(cpTier(b.casper)) }}>{round1(b.casper)}</td>
       <td style={{ ...td, ...bg(perTier(b.per)) }}>{f1(b.per)}</td>
-      <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.baylor != null ? p(drillPct.baylor) : "–") : (drills.baylor != null ? p(drills.baylor / BAY_D) : "–")}</td>
+      <td style={{ ...td, fontWeight: w, ...baylorBg(drillPct ? drillPct.baylor : (drills.baylor != null ? drills.baylor / BAY_D : null)) }}>{drillPct ? (drillPct.baylor != null ? p(drillPct.baylor) : "–") : (drills.baylor != null ? p(drills.baylor / BAY_D) : "–")}</td>
       <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.ninetys != null ? p(drillPct.ninetys) : "–") : (drills.ninetys != null ? p(drills.ninetys / NINETY_D) : "–")}</td>
       <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.trans != null ? p(drillPct.trans) : "–") : (drills.transM != null && drills.transA ? p(drills.transM / drills.transA) : "–")}</td>
       <td style={{ ...td, fontWeight: w }}>{drillPct ? (drillPct.thes != null ? p(drillPct.thes) : "–") : (drills.thesM != null && drills.thesA ? p(drills.thesM / drills.thesA) : "–")}</td>
