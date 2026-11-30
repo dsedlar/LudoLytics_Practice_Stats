@@ -372,11 +372,11 @@ function IndividualTable({ m }: { m: ReportModel }) {
     <table style={{ width: "100%", borderCollapse: "collapse" }}>
       <thead>
         <tr>
-          <th style={grp} colSpan={2}>PLAYER</th><th style={grp} colSpan={5}></th>
+          <th style={grp} colSpan={2}>PLAYER</th><th style={grp} colSpan={6}></th>
           <th style={grp} colSpan={2}>ATR</th><th style={grp} colSpan={2}>NON-ATR 2FG</th><th style={grp} colSpan={2}>3FG</th>
           <th style={grp} colSpan={2}>FT</th><th style={grp}></th>
           <th style={grp} colSpan={5}>PLAYMAKING</th><th style={grp} colSpan={4}>REBOUNDING</th>
-          <th style={grp} colSpan={7}>DEFENSE</th><th style={grp} colSpan={2}></th><th style={grp} colSpan={4}>SHOOTING DRILLS</th>
+          <th style={grp} colSpan={7}>DEFENSE</th><th style={grp} colSpan={2}></th><th style={grp} colSpan={5}>SHOOTING DRILLS</th>
         </tr>
         <tr>
           <th style={{ ...th, textAlign: "left" }}>#</th>
@@ -404,7 +404,7 @@ function SquadRows({ name, color, players, totals, wl }: { name: string; color: 
   return (
     <>
       <tr>
-        <td colSpan={38} style={{ background: color, color: "#fff", fontWeight: 800, fontSize: 8, letterSpacing: 1, padding: "2px 4px", textAlign: "left" }}>
+        <td colSpan={IND_HEAD.length + 2} style={{ background: color, color: "#fff", fontWeight: 800, fontSize: 8, letterSpacing: 1, padding: "2px 4px", textAlign: "left" }}>
           {name.toUpperCase()}
         </td>
       </tr>
