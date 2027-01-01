@@ -29,14 +29,13 @@ import SignageDemo from "./screens/SignageDemo";
 import Roster from "./screens/Roster";
 import RosterDemo from "./screens/RosterDemo";
 import Settings from "./screens/Settings";
-import Users from "./screens/Users";
 import Shootaround from "./screens/Shootaround";
 import Shootarounds from "./screens/Shootarounds";
 import EditStats from "./screens/EditStats";
 import Coaches from "./screens/Coaches";
 
 export default function App() {
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, loading, isAdmin, isPlayer, signOut } = useAuth();
 
   // "Hard refresh": drop any cached app assets and reload so the newest deploy
   // loads without the user needing Cmd/Ctrl+Shift+R.
@@ -103,6 +102,17 @@ export default function App() {
       )}
 
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {user && loading ? (
+          <p className="text-gray-500">Loading…</p>
+        ) : user && isPlayer ? (
+          // This app is for collecting data: players see their numbers on the team site
+          <div className="max-w-md mx-auto mt-12 bg-white border rounded-lg p-7 text-center">
+            <h1 className="headline-bold text-2xl uppercase text-garnet">Coaches and managers only</h1>
+            <p className="mt-3 text-sm text-gray-600">Your stats, grades and schedule are on the team site.</p>
+            <a href="https://www.ludomechanical.com" className="mt-5 inline-block bg-garnet text-white rounded-lg px-5 py-3 font-semibold">Go to Ludo Mechanical</a>
+            <button onClick={() => signOut()} className="mt-4 block mx-auto text-sm text-gray-500 underline">Sign out</button>
+          </div>
+        ) : (
         <Routes>
           <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
           <Route path="/login" element={<Login />} />
@@ -133,8 +143,8 @@ export default function App() {
           <Route path="/roster" element={<RequireCoach><Roster /></RequireCoach>} />
           <Route path="/roster-demo" element={<RosterDemo />} />
           <Route path="/settings" element={<RequireAdmin><Settings /></RequireAdmin>} />
-          <Route path="/users" element={<RequireAdmin><Users /></RequireAdmin>} />
         </Routes>
+        )}
       </main>
     </div>
   );

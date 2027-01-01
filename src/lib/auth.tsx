@@ -41,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState<Role>("coach");
   const [playerId, setPlayerId] = useState<string | null>(null);
+  const [roleFor, setRoleFor] = useState<string | null>(null); // whose role has been read
 
   useEffect(() => {
     if (!supabase) {
@@ -72,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return;
+        setRoleFor(user.id);
         if (error || !data) {
           setRole(isAdminEmail(user.email) ? "admin" : "coach");
           setPlayerId(null);
@@ -97,7 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isAdmin = role === "admin";
   const value: AuthCtx = {
     user,
-    loading,
+    // not ready until the role is read, so a player never sees a coach screen first
+    loading: loading || (!!user && roleFor !== user.id),
     role,
     playerId,
     isAdmin,

@@ -37,11 +37,13 @@ export default function Settings() {
       {/* Manage */}
       <h2 className="mt-6 eyebrow text-[11px] text-garnet">Manage</h2>
       <div className="mt-2 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <Card
-          to="/users"
-          title="Users & roles"
-          desc="Set who's an admin, coach, manager, or player. Link player accounts and send password resets."
-        />
+        <a
+          href="https://www.ludomechanical.com/settings"
+          className="block bg-white border rounded-lg p-4 hover:border-garnet hover:shadow-sm transition"
+        >
+          <div className="font-semibold text-gray-900">Accounts</div>
+          <div className="mt-1 text-sm text-gray-500">Accounts, roles and passwords are managed in Settings on Ludo Mechanical.</div>
+        </a>
         <Card
           to="/roster"
           title="Roster"
